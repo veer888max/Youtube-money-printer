@@ -1,0 +1,71 @@
+name: Render Short (HyperFrames + Whisper + FFmpeg)
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_video:
+        description: "Path to a video committed to this repo (e.g. assets/clips/demo.mp4)"
+        required: true
+        default: "assets/clips/demo.mp4"
+        type: string
+      language:
+        description: "Whisper transcription language"
+        required: true
+        default: "hi"
+        type: choice
+        options:
+          - hi
+          - en
+          - auto
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js (HyperFrames requirement)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies (Whisper)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install HyperFrames CLI
+        run: |
+          npm install --global hyperframes
+          hyperframes --version
+          ffmpeg -version
+
+      - name: Render vertical Short with Whisper captions and FFmpeg
+        run: |
+          python scripts/render_short.py \
+            --input "${{ inputs.source_video }}" \
+            --output output/short.mp4 \
+            --language "${{ inputs.language }}"
+
+      - name: Upload rendered MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-short
+          path: output/short.mp4
+          if-no-files-found: error
