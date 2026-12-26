@@ -50,16 +50,16 @@ def main():
             caption = " ".join(str(segment.get("text", "")).split()).replace("-->", "—>")
             if caption:
                 f.write(
-                    f"{index}\\n{stamp(segment['start'])} --> {stamp(segment['end'])}\\n"
-                    f"{caption}\\n\\n"
+                    f"{index}\n{stamp(segment['start'])} --> {stamp(segment['end'])}\n"
+                    f"{caption}\n\n"
                 )
 
     # FFmpeg's subtitles filter burns the transcript into the video.
     subtitle_filter = (
-        "subtitles=captions.srt:"
-        "force_style='FontName=DejaVu Sans,FontSize=20,"
+        f"subtitles={subtitle.as_posix()}:"
+        "force_style='FontName=Noto Sans Devanagari,FontSize=20,"
         "PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
-        "BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=110'"
+        "BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=60'"
     )
     video_filter = (
         "scale=1080:1920:force_original_aspect_ratio=increase,"
